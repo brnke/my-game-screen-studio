@@ -7,14 +7,15 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   root: path.join(root, "electron/renderer"),
-  // file:// 下加载，必须用相对路径
+  
   base: "./",
   plugins: [vue()],
   build: {
     outDir: path.join(root, "electron/renderer/dist"),
     emptyOutDir: true,
     target: "chrome120",
-    sourcemap: true,
+
+    sourcemap: false,
   },
   server: {
     port: 5199,
