@@ -1,0 +1,19 @@
+一、新增/扩展翻译通道必须改的文件
+优先级	文件	要做什么
+★★★	electron/main/assistant/translate/providers.js	核心。各翻译通道实现与免费轮换池都在这里。新增通道要加 Provider 实现、注册到通道表/轮换池、处理 Key/超时/重试/返回格式
+★★★	electron/renderer/views/Settings.vue	“设置 → 翻译”里的通道下拉/卡片选项、API Key 输入、通道专属参数，通常硬编码通道列表，新增通道要同步加
+★★☆	electron/main/store.js	DEFAULTS 里翻译配置的默认值（默认通道、各通道 Key 字段、超时等）。新通道若有专属配置项，要加默认字段，否则深合并后取不到
+★★☆	shared/constants.js	翻译缓存 TTL/上限、默认通道、免费轮换池顺序等共享常量。若新通道涉及新的阈值/常量，加在这里
+★★☆	electron/main/assistant/translate/index.js	翻译主流程：预翻译 → 缓存 → Provider → 免费兜底 → 写缓存。若新通道要参与“兜底链”或改变优先级，要改这里的调度顺序
+★☆☆	electron/main/ipc/translate.js	翻译相关 IPC 注册。若新通道需要专属 IPC（如“测试连接”“拉取模型列表”），在这里加通道
+★☆☆	electron/preload/preload.js	window.studio 白名单。上一条新增的 IPC 必须在这里暴露，否则渲染层调不到
+★☆☆	docs/translation.md	翻译链路说明，新增通道后补一段配置说明
+
+二、相关但通常不用改的文件
+文件	为什么相关	什么时候才要改
+electron/main/assistant/translate/cache.js	翻译缓存（约 5000 条 / 30 天）	新通道需要独立缓存策略/命名空间时
+electron/main/assistant/translate/glossary.js	术语表，翻译前替换命中	新通道要绕过术语表替换时
+electron/main/assistant/pretrans.js	预翻译记忆库，翻译前先查	新通道要跳过预翻译时
+electron/main/assistant/translate/index.js	翻译服务编排	改通道优先级/兜底链时
+%APPDATA%\my-game-screen-studio\config.json	实际保存的通道选择、Key、参数	不手改，由设置页/store.js 写入；排查时可看
+electron/main/assistant/dictionary.js	查词服务（jisho + 有道/MyMemory）	和翻译通道是两条链路，一般无关

@@ -1,0 +1,237 @@
+# 文件结构
+
+> 项目：My Game Studio（MGS）— 视觉小说 辅助工具，产品名 `MyGameScreenStudio`，版本 `0.9.3`。
+> 根目录：`my-game-screen-studio/`（下文路径均相对该目录）。
+> 说明：`node_modules/`、`release/`、`electron/renderer/dist/` 只保留目录名并注明「构建产物」，不展开内部文件；程序运行时在用户数据目录生成的文件见「运行时生成的文件」一节，打包输出见「打包产物」一节。
+
+## 一、目录树
+
+```text
+my-game-screen-studio/
+├─ electron/                        应用源码（主进程 + preload + 渲染进程）
+│  ├─ main/                         主进程源码（Node.js 侧，Electron 主进程）
+│  │  ├─ index.js                   主进程入口：bootstrap 装配、窗口/托盘/热键、OCR→翻译主流程、退出清理
+│  │  ├─ app-menu.js               应用菜单（文件/编辑/视图；截图 CG、导出台词历史菜单项）
+│  │  ├─ tray.js                   系统托盘菜单（显示主界面、快捷键动作、字幕窗、翻译器、退出）
+│  │  ├─ store.js                  配置持久化：DEFAULTS 默认配置、深合并、防抖写盘、损坏备份
+│  │  ├─ storage.js                运行时目录管理：截图/录制/数据三类目录、历史与预翻译文件路径
+│  │  ├─ logger.js                 日志：写入用户数据目录 logs/app.log
+│  │  ├─ perf.js                   性能采样（PerfRecorder，窗口内均值与汇总）
+│  │  ├─ preflight-check.js        启动/手动环境预检（OCR 语言包、DPI、HDCP、USB 带宽）
+│  │  ├─ extensions.js             主题与插件宿主 ExtensionHost（加载、启用/禁用、视图解析、插件 API）
+│  │  ├─ clipboard-history.js      剪贴板历史（上限 200 条，持久化到 data/clipboard.json）
+│  │  ├─ vn-engines.js             前台进程/窗口枚举（供扩展 process 服务与窗口捕获）
+│  │  ├─ keyboard-hook.js          低级键盘钩子（uiohook-napi，热键首选方案）
+│  │  ├─ keyboard-fallback.js      globalShortcut 热键回退（钩子不可用时）
+│  │  ├─ diagnostics.js            诊断信息收集 collectDiagnostics（当前未接入主流程）
+│  │  ├─ assistant/                识别、翻译、历史、查词等“助手”能力
+│  │  │  ├─ ocr-engine.js          OCR 编排：忙状态、限流、识别、质量评分、去重、结果回调
+│  │  │  ├─ windows-ocr.js         Windows 原生 OCR 封装：常驻 PowerShell 宿主 + WinRT，含语言包管理
+│  │  │  ├─ ocr-quality.js         识别质量评分 assessQuality（决定是否入历史/是否翻译）
+│  │  │  ├─ ocr-dedup.js           相邻结果去重 DedupFilter（按来源类型使用不同相似度阈值）
+│  │  │  ├─ ocr-limits.js          识别限流与保护 OcrLimits（每秒次数、像素上限、CPU 保护）
+│  │  │  ├─ ocr-preprocess.js      图像预处理占位（preprocess，未接入）
+│  │  │  ├─ pretrans.js            预翻译记忆库（Luna JSON 导入/导出、精确/模糊查询）
+│  │  │  ├─ line-history.js        台词历史（约 2 万条上限、查询/导出/回填译文、落盘）
+│  │  │  ├─ screenshot-cg.js       CG 截图保存（cg-时间戳.png，PNG 头校验）
+│  │  │  ├─ overlay-channel.js     字幕窗状态通道（可见性、样式、push、subscribe）
+│  │  │  ├─ dictionary.js          查词服务（jisho 日英 + 有道/MyMemory 转中文，24h 缓存）
+│  │  │  ├─ bridge.js              助手桥占位 AssistantBridge（未接入）
+│  │  │  └─ translate/
+│  │  │     ├─ index.js            翻译服务：预翻译 → 缓存 → Provider → 免费兜底 → 写缓存/预翻译
+│  │  │     ├─ providers.js        各翻译通道实现与免费轮换池（网页通道、官方 API、本地/OpenAI 兼容）
+│  │  │     ├─ cache.js            翻译缓存 TranslationCache（约 5000 条 / 30 天）
+│  │  │     └─ glossary.js         术语表管理 GlossaryManager（词条/分类、翻译前替换命中）
+│  │  ├─ capture/                  采集相关（多数为尚未接入的脚手架/占位实现）
+│  │  │  ├─ source-manager.js      当前采集来源与健康度（状态、caps、HDCP 黑帧计数）
+│  │  │  ├─ source-types.js        来源类型与窗口状态常量 SOURCE_TYPE / WINDOW_STATUS
+│  │  │  ├─ pipeline.js            采集管线占位 CapturePipeline（未接入）
+│  │  │  ├─ frame-buffer.js        帧缓冲占位 FrameBuffer（未接入）
+│  │  │  ├─ scene-change-detector.js 画面变化检测占位（未接入）
+│  │  │  ├─ audio-route.js         音频路由占位 AudioRouter
+│  │  │  ├─ clock-manager.js       时钟管理占位 ClockManager
+│  │  │  ├─ drift-compensator.js   音画漂移补偿占位 DriftCompensator
+│  │  │  ├─ recorder.js            录制占位 Recorder
+│  │  │  ├─ uvc/device-manager.js  采集卡设备管理占位 UvcDeviceManager
+│  │  │  ├─ uvc/session.js         采集卡会话占位 UvcSession
+│  │  │  ├─ window/session.js      窗口采集会话占位 WindowSession
+│  │  │  └─ window/window-list.js  窗口列表占位 listWindows
+│  │  ├─ ipc/                      各业务域的 IPC 注册函数
+│  │  │  ├─ capture.js             捕获/性能/截图/录制通道
+│  │  │  ├─ ocr.js                 OCR、识别语言与语言包安装通道
+│  │  │  ├─ translate.js           翻译、预翻译、术语表、翻译历史回写通道
+│  │  │  ├─ history.js             台词历史通道
+│  │  │  ├─ settings.js            配置读取/保存/预检通道
+│  │  │  ├─ storage.js             存储目录通道
+│  │  │  ├─ dict.js                查词通道
+│  │  │  └─ util.js                数据 URL 解码等工具
+│  │  ├─ windows/                  各 BrowserWindow 的封装类/工厂
+│  │  │  ├─ main-window.js         主窗口（1280×820、加载 dist 或开发服务器、崩溃重载）
+│  │  │  ├─ overlay-window.js      字幕窗（透明置顶、鼠标穿透、拖动、悬停轮询、边界保护）
+│  │  │  ├─ translator-window.js   翻译器小窗（透明置顶、样式、翻译结果推送）
+│  │  │  ├─ projector-window.js    投屏窗（全屏/窗口化、来源转发）
+│  │  │  ├─ selector-window.js     全屏选区窗（跨屏并集、框选返回归一化区域）
+│  │  │  ├─ glossary-window.js     独立术语表窗（900×640）
+│  │  │  ├─ overlay-menu-window.js 字幕窗弹出设置菜单窗（锚点定位）
+│  │  │  └─ settings-window.js     独立设置窗辅助类 createSettingsWindow（未接入，设置现为主窗内路由）
+│  │  ├─ render/pipeline.js        合成渲染管线占位 RenderPipeline（未接入）
+│  │  └─ installer/
+│  │     ├─ nsis-config.js         NSIS 配置辅助（appId / productName / asarUnpack）
+│  │     └─ build/installer.nsh    NSIS 脚本副本（实际使用根目录 build/installer.nsh）
+│  ├─ preload/
+│  │  └─ preload.js                预加载脚本：contextBridge 暴露 window.studio（全部 IPC 通道白名单）
+│  ├─ renderer/                    Vue 3 渲染进程源码（构建后输出到 renderer/dist）
+│  │  ├─ index.html                渲染层 HTML 模板（#app 挂载点）
+│  │  ├─ main.js                   Vue 挂载入口（overlay hash 时切换透明背景模式）
+│  │  ├─ App.vue                   单文件多窗口入口：按 location.hash 分派窗口视图 + 主界面侧栏导航
+│  │  ├─ assets/
+│  │  │  ├─ logo.png               主界面品牌 logo
+│  │  │  └─ logo.svg               主界面品牌 logo（矢量）
+│  │  ├─ components/               可复用界面组件（多数为占位组件，见下方说明）
+│  │  │  ├─ HelpTip.vue            问号图标 + 气泡说明（跨视图使用）
+│  │  │  ├─ GlossaryPanel.vue      术语表侧栏面板（搜索、分类、词条编辑，被 Preview 使用）
+│  │  │  ├─ AudioPanel.vue         音频面板占位（未引用）
+│  │  │  ├─ DevicePicker.vue       设备选择占位（未引用）
+│  │  │  ├─ GlossaryEditor.vue     词条编辑占位（未引用）
+│  │  │  ├─ OcrRegionPicker.vue    OCR 选区占位（未引用）
+│  │  │  ├─ PerfOverlay.vue        性能浮层占位（未引用）
+│  │  │  ├─ SourcePicker.vue       来源选择占位（未引用）
+│  │  │  ├─ TranslationPanel.vue   翻译面板占位（未引用）
+│  │  │  └─ WindowPicker.vue       窗口选择占位（未引用）
+│  │  ├─ utils/
+│  │  │  ├─ theme.js               主题：内置 dark/light + 自定义主题 CSS 变量注入
+│  │  │  └─ thresholds.js          OCR 触发阈值 thresholdOf（PC 窗口与采集卡两套参数）
+│  │  ├─ views/                    各窗口/页面视图（见下）
+│  │  │  ├─ Preview.vue            主界面「预览」控制台：来源、声音、OCR、动作、状态、预览画面、查词
+│  │  │  ├─ Overlay.vue            字幕窗：工具栏、原文/译文、拖拽、穿透、查词、字号
+│  │  │  ├─ Translator.vue         翻译器小窗：工具栏、最近字幕、透明度/字色、查词
+│  │  │  ├─ History.vue            台词历史页：搜索、导出、多选复制/删除、清空
+│  │  │  ├─ Settings.vue           设置页：翻译、预翻译、投屏、翻译器、OCR/采集、外观、存储、热键、预检
+│  │  │  ├─ Clipboard.vue          剪贴板记录页：自动记录/自动翻译、搜索、单条翻译、多选
+│  │  │  ├─ Glossary.vue           独立术语表窗口页：分类、搜索、词条表格编辑
+│  │  │  ├─ Extensions.vue         扩展页：主题卡片、插件卡片、重新加载、打开扩展目录
+│  │  │  ├─ Projector.vue          投屏窗：按来源 id/类型取流并显示，右键菜单
+│  │  │  ├─ Selector.vue           选区窗：全屏遮罩拖框，向主进程返回 OCR 区域
+│  │  │  ├─ OverlayMenu.vue        字幕窗弹出设置菜单：透明度、字号、窗口缩放、显示原文等
+│  │  │  └─ PluginView.vue         插件页面容器：iframe + postMessage 桥，加载插件视图
+│  │  └─ dist/                     Vite 构建后的渲染层（构建产物；源码在 views/components）
+│  ├─ assets/icons/                预留运行期图标：icon.png、tray.png 与 README.md
+│  └─ electron-builder.yml         旧位置占位文件（已注明“移动到根目录”，勿在此维护）
+├─ shared/                         主进程与渲染进程共享代码
+│  ├─ constants.js                 共享常量：来源类型、OCR 触发/去重/质量/限流阈值、翻译缓存、默认热键
+│  ├─ protocol.md                  早期 IPC 设计稿（部分通道已过时，以 preload/preload.js 为准）
+│  └─ types/index.d.ts             共享 JSDoc 类型：CaptureSource / StreamCaps / OcrRegion / OcrQuality / OcrResult 等
+├─ extras/
+│  └─ examples/                    随包分发的主题与插件示例（首次启动复制到用户数据目录）
+│     ├─ README.md                 示例说明（复制到 %APPDATA%\my-game-screen-studio\extensions\ 的规则）
+│     ├─ theme-sakura.json         示例主题（樱花）
+│     ├─ plugin-timestamp/         示例插件：时间戳按钮（演示 api.command / getSetting / translate / lookup）
+│     ├─ plugins/plugin-clipboard/ 示例插件：剪贴板（manifest.json + main.js）
+│     └─ themes/
+│        ├─ theme-luna.json        示例主题：Luna 风格（dark，含 colors 变量表与自定义 css）
+│        └─ theme-mint-choco.json  示例主题：薄荷巧克力
+├─ scripts/                        构建与检查脚本（Node 执行）
+│  ├─ build-app.mjs                构建渲染层：vite build → electron/renderer/dist（--dev 为开发构建）
+│  ├─ build-electron.mjs           electron-builder --dir 打包未压缩目录（release/win-unpacked）
+│  ├─ dist.mjs                     出安装包与绿色版：release/ 下 exe、zip、blockmap
+│  ├─ check-versions.mjs           打印 node/npm/electron 版本，提示 uiohook-napi ABI
+│  └─ smoke.mjs                    冒烟校验关键文件（入口、preload、shared、Preview.vue）是否存在
+├─ branding/                       打包与托盘图标：icon.ico、icon.png、tray.png
+├─ build/                          electron-builder 的 buildResources：icon.ico、icon.png、installer.nsh
+├─ docs/                           项目文档（17 篇，见文档清单）
+├─ node_modules/                   依赖安装目录（构建产物）
+├─ release/                        打包输出目录（构建产物，见「打包产物」）
+├─ .bak-modern/                    旧版界面备份：App/Preview/Settings/History/Extensions.vue（不参与构建与打包）
+├─ electron-builder.yml            实际生效的打包配置（根目录这份才维护）
+├─ package.json                    项目清单与脚本：dev/start/build/pack/dist/smoke/check-versions/postinstall
+├─ package-lock.json               依赖锁定文件
+├─ vite.config.mjs                 渲染层构建配置（root=electron/renderer，outDir=electron/renderer/dist）
+├─ README.md                       项目说明：功能、环境要求、默认热键、已知限制
+└─ .gitignore                      忽略依赖、构建输出、日志与本地配置
+```
+
+## 二、关键目录说明
+
+| 目录 | 作用 |
+| --- | --- |
+| `electron/main/` | 主进程全部业务：窗口、IPC、OCR、翻译、历史、插件宿主、热键、存储。入口是 `index.js`。 |
+| `electron/preload/` | 主进程与渲染进程之间唯一的桥：只暴露白名单 API，渲染层全部通过 `window.studio` 调用。 |
+| `electron/renderer/` | Vue 3 渲染层源码，一套代码按 hash 承载所有窗口；`views/` 是页面/窗口，`components/` 是组件，`utils/` 是主题与阈值工具。 |
+| `shared/` | 两侧共享的常量与类型定义；改 OCR 触发、去重、限流、默认热键优先看这里。 |
+| `extras/examples/` | 内置示例主题与插件，首次启动由 `extensions.js` 复制到用户数据目录，升级/重装不覆盖用户修改。 |
+| `scripts/` | 开发与打包脚本，`package.json` 的 scripts 直接调用。 |
+| `branding/` 与 `build/` | 品牌图标与 electron-builder 资源（应用图标、托盘图标、NSIS 自定义脚本）。 |
+| `docs/` | 深入说明文档，遇到问题先查这里（尤其 troubleshooting / ocr-engine / translation / extensions-guide）。 |
+| `.bak-modern/` | 旧版界面备份，不参与 Vite 构建、也不在 electron-builder `files` 白名单内。 |
+
+## 三、文档清单（docs/）
+
+| 文件 | 内容 |
+| --- | --- |
+| `audio-routing.md` | 音频路由：采集卡/UVC 音频接线与延迟 |
+| `branding.md` | 改图标与 logo |
+| `build.md` | 自己打包与更新 |
+| `capture-card-compat.md` | 采集卡兼容性清单（主机版 VN 专用） |
+| `clock-drift.md` | 音画偏移与时钟漂移 |
+| `extensions-guide.md` | 主题与插件开发指南（插件 API、清单格式、示例） |
+| `hdcp-notice.md` | HDCP 黑屏说明（主机投屏） |
+| `hotkey-guide.md` | 热键指南 |
+| `keyboard-hook.md` | 键盘钩子与热键实现说明 |
+| `latency-tuning.md` | 延迟与画质调优原则 |
+| `line-history.md` | 台词日志 |
+| `ocr-engine.md` | OCR 引擎说明 |
+| `ocr-trigger-strategy.md` | OCR 触发策略 |
+| `recording-backend.md` | 录制后端（次要功能） |
+| `translation.md` | 翻译链路 |
+| `troubleshooting.md` | 故障排查 |
+| `window-capture-notes.md` | PC 窗口捕获笔记 |
+
+## 四、运行时生成的文件
+
+以下文件不在仓库里，由程序在用户数据目录生成（Windows 下为 `%APPDATA%\my-game-screen-studio\`，由 `electron/main/storage.js` 与 `store.js` 决定路径）：
+
+```text
+%APPDATA%\my-game-screen-studio\
+├─ config.json                     全部设置（store.js DEFAULTS 的深合并结果）
+├─ config.json.corrupt-<时间戳>    设置文件解析失败时自动备份的损坏副本（仅在出错时出现）
+├─ logs\
+│  └─ app.log                      应用日志（主进程与关键渲染事件，logger.js 写入）
+├─ data\
+│  ├─ line-history.json            台词历史：原文/译文/质量/时间等（LineHistory，约 2 万条上限）
+│  ├─ pretrans.json                预翻译记忆库：原文→译文，Luna JSON 格式（PreTranslationStore）
+│  ├─ pretrans.meta.json           预翻译元信息：语言、阈值等（与 pretrans.json 同目录）
+│  └─ clipboard.json               剪贴板记录：最多 200 条（ClipboardHistory）
+├─ extensions\
+│  ├─ themes\                      自定义主题（*.json；首次启动时从 extras/examples 复制示例）
+│  ├─ plugins\                     插件（每个插件一个子目录，内含 manifest.json 与 main.js）
+│  └─ plugins-state.json           插件启用/禁用状态（ExtensionHost 维护）
+├─ screenshots\                    默认截图输出目录（CG 截图；可在设置中更改）
+└─ recordings\                     默认录制输出目录（WebM 片段；可在设置中更改）
+```
+
+补充说明：
+
+- `config.json` 的位置固定为 Electron 的 `app.getPath("userData")` 下的 `config.json`，写入使用临时文件 + 重命名，且带约 300ms 防抖。
+- 截图/录制/数据三类目录的默认值分别是 `userData/screenshots`、`userData/recordings`、`userData/data`；用户改目录后，历史与预翻译文件会随之迁移（`storage.js`、`line-history.js` 的 `relocate`）。
+- 旧版本放在 `userData/line-history.json` 的历史文件，升级后会自动迁移到 `data/line-history.json`。
+- 删除用户数据目录即可“恢复出厂设置”（会丢失设置、历史、预翻译与剪贴板记录）。
+
+## 五、打包产物
+
+`npm run dist` 会先构建渲染层，再由 electron-builder 按根目录 `electron-builder.yml` 输出到 `release/`。配置中 `artifactName` 为 `${productName}-${version}-${arch}.${ext}`，因此产物文件名形如：
+
+```text
+release\
+├─ MyGameScreenStudio-0.9.0-x64.exe            NSIS 安装包（非一键安装：可选目录、桌面/开始菜单快捷方式）
+├─ MyGameScreenStudio-0.9.0-x64.exe.blockmap   electron-builder 生成的差分更新索引
+├─ MyGameScreenStudio-0.9.0-x64.zip            免安装绿色版 ZIP
+├─ win-unpacked\                               npm run pack 产出的未压缩目录（调试/排查用）
+└─ build-cache\                                打包缓存（.gitignore 已忽略）
+```
+
+补充说明：
+
+- 版本号取自 `package.json` 的 `version`（当前 `0.9.0`），架构为 x64。
+- 运行 `npm run pack`（`scripts/build-electron.mjs`）只生成 `release/win-unpacked/`，不生成安装包。
+- `README.md` 中旧写法 `MyGameScreenStudio-<版本>-setup.exe` 与当前配置不一致，实际文件名以 `electron-builder.yml` 的 `artifactName` 为准。
+- 安装包/绿色版均不会覆盖用户数据目录（`deleteAppDataOnUninstall` 为 `false`），升级后主题、插件、设置、历史仍在。
