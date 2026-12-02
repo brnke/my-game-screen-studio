@@ -1,0 +1,4 @@
+# 已移动到项目根目录：electron-builder.yml
+# 原因：electron-builder 解析 directories.buildResources / nsis.include 等相对路径时
+# 以配置文件所在目录为基准，放在 electron/ 下会找不到 build/icon.ico 与 installer.nsh。
+# 保留此文件仅为兼容旧引用，请勿在此继续维护打包配置。
