@@ -1,0 +1,33 @@
+{
+    "name":  "MGS",
+    "version": "0.9.3",
+    "private":  true,
+    "description":  "视觉小说辅助预览、字幕 OCR 翻译、台词回看、CG 截图；支持 PC 窗口捕获 + 主机采集卡投屏（投屏用途仅 OCR 字幕翻译），软件来自otomelife.cn",
+    "main":  "electron/main/index.js",
+    "license":  "MIT",
+    "engines":  {
+                    "node":  "\u003e=18.0.0"
+                },
+    "scripts":  {
+                    "dev":  "node scripts/build-app.mjs --dev \u0026\u0026 electron .",
+                    "start":  "electron .",
+                    "build":  "node scripts/build-app.mjs",
+                    "pack":  "node scripts/build-app.mjs \u0026\u0026 node scripts/build-electron.mjs",
+                    "dist":  "node scripts/build-app.mjs \u0026\u0026 node scripts/dist.mjs",
+                    "smoke":  "node scripts/smoke.mjs",
+                    "check-versions":  "node scripts/check-versions.mjs",
+                    "postinstall":  "electron-builder install-app-deps"
+                },
+    "dependencies":  {
+                         "node-gyp-build":  "^4.8.0",
+                         "uiohook-napi":  "^1.5.4"
+                     },
+    "devDependencies":  {
+                            "@vitejs/plugin-vue":  "^5.0.0",
+                            "electron":  "^31.0.0",
+                            "electron-builder":  "^24.13.0",
+                            "esbuild":  "^0.21.5",
+                            "vite":  "^5.0.0",
+                            "vue":  "^3.4.0"
+                        }
+}

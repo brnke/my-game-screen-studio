@@ -1,0 +1,8 @@
+{
+  "id": "plugin-timestamp",
+  "name": "时间戳",
+  "version": "1.0.0",
+  "author": "MyGameScreenStudio",
+  "description": "最小示例插件：注册一个「插入时间戳」按钮，点一下返回当前时间。",
+  "main": "main.js"
+}

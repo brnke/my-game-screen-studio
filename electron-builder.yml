@@ -1,0 +1,67 @@
+# electron-builder 配置（项目根目录执行：npm run dist）
+# 注意：不要把它再放回 electron/ 子目录 —— 相对路径会以配置文件所在目录解析，
+# 导致 buildResources / include 全部找不到。
+
+appId: com.megame.screenstudio
+productName: MyGameScreenStudio
+copyright: Copyright © 2026 MyGameScreenStudio
+
+directories:
+  buildResources: build
+  output: release
+
+# 只打包运行需要的东西：渲染层产物 + 主进程 + shared + 品牌素材 + 扩展示例 + 生产依赖
+# 想改图标/logo 只需要动 branding/（见 docs/branding.md），别在这里找图标文件名
+files:
+  - package.json
+  - electron/**/*
+  - shared/**/*
+  - branding/**/*
+  - extras/**/*
+  - docs/**
+  - "!electron/renderer/views/**"
+  - "!electron/renderer/components/**"
+  - "!electron/renderer/utils/**"
+  - "!electron/renderer/main.js"
+  - "!electron/renderer/App.vue"
+  - "!electron/renderer/index.html"
+  - "!**/*.map"
+  - "!**/.tmp-icons/**"
+
+# uiohook-napi 的 .node 必须解包，否则 asar 内无法 dlopen
+asarUnpack:
+  - "**/node_modules/uiohook-napi/**"
+  - "**/node_modules/node-gyp-build/**"
+
+# uiohook 自带 N-API 预编译产物，跳过重编译，避免要求用户装 VS 生成工具
+npmRebuild: false
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    # 绿色版：解压到任意目录即可运行，不受安装程序限制
+    - target: zip
+      arch:
+        - x64
+  icon: branding/icon.ico
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false                      # 图形化安装向导（非静默）
+  perMachine: false                    # 默认装到当前用户，无需管理员
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: MyGameScreenStudio
+  installerIcon: branding/icon.ico
+  uninstallerIcon: branding/icon.ico
+  installerHeaderIcon: branding/icon.ico
+  language: "2052"                     # 简体中文向导
+  installerLanguages:
+    - zh_CN
+    - en_US
+  deleteAppDataOnUninstall: false       # 卸载不删配置与截图
+  include: build/installer.nsh

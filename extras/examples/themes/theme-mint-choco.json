@@ -1,0 +1,27 @@
+{
+  "id": "mint-choco",
+  "name": "绿色",
+  "dark": false,
+  "version": 6,
+  "colors": {
+    "--bg": "#eef7f2",
+    "--bg-1": "#fbfdfc",
+    "--bg-2": "#e2efe8",
+    "--panel": "#fbfdfc",
+    "--panel-hover": "#eaf5ef",
+    "--border": "#c9dcd2",
+    "--line": "#d9e8df",
+    "--text": "#3b2418",
+    "--muted": "#6f5a4a",
+    "--dim": "#8b7767",
+    "--accent": "#3eb489",
+    "--accent-2": "#2f8f6c",
+    "--accent-soft": "rgba(62, 180, 137, 0.16)",
+    "--ok": "#3f9e6b",
+    "--warn": "#a8762c",
+    "--danger": "#a24f46",
+    "--stage": "#2a1a12",
+    "--shadow": "none",
+    "--shadow-sm": "none"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "sakura",
+  "name": "樱花",
+  "version": 1,
+  "version": "1.0.0",
+  "author": "MyGameScreenStudio",
+  "dark": false,
+  "description": "浅色底 + 樱花粉强调色。复制这个文件、改 id 和颜色，就是你自己的主题。",
+  "colors": {
+    "--bg": "#fdf7f9",
+    "--bg-1": "#fffafc",
+    "--bg-2": "#fbeef3",
+    "--panel": "#ffffff",
+    "--panel-hover": "#fdeef4",
+    "--border": "#f0cdd9",
+    "--line": "#f6dfe6",
+    "--text": "#3d2b33",
+    "--muted": "#7d6470",
+    "--dim": "#a8959e",
+    "--accent": "#e05a86",
+    "--accent-2": "#c74b74",
+    "--accent-soft": "rgba(224, 90, 134, 0.16)",
+    "--ok": "#2f9e6b",
+    "--warn": "#c98a26",
+    "--danger": "#c0392b",
+    "--stage": "#1a1116",
+    "--shadow": "0 10px 30px rgba(61, 43, 51, 0.10)"
+  }
+}

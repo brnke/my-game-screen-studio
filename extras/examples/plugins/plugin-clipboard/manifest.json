@@ -1,0 +1,8 @@
+{
+  "id": "plugin-clipboard",
+  "name": "剪贴板工具箱",
+  "version": "1.0.0",
+  "author": "MyGameScreenStudio",
+  "description": "剪贴板工具箱：翻译剪贴板文本、追加原文，以及查剪贴板日语单词、给句子注音查词。",
+  "main": "main.js"
+}
